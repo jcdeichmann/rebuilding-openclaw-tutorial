@@ -11,7 +11,7 @@ Each part builds on the last. Start with Part 1 and work forward.
 | Part | Topic | Status |
 |------|-------|--------|
 | [Part 1](./part-1) | The Agent Loop | ✅ Available |
-| [Part 2](./part-2) | Soul — Personality & Memory | Coming soon |
+| [Part 2](./part-2) | Personality: Soul + Identity | ✅ Available |
 | [Part 3](./part-3) | Telegram Integration | Coming soon |
 | [Part 4](./part-4) | Heartbeat + Cron | Coming soon |
 
@@ -61,6 +61,31 @@ python3 main.py "write hello world to /tmp/test.txt then read it back"
 2. If the LLM wants to call a tool, the agent executes it and feeds the result back
 3. This loops until the LLM returns a plain text response
 4. The full conversation is saved to `~/.ai-assistant/sessions/cli:default.jsonl`
+
+---
+
+## Part 2 — Personality: Soul + Identity
+
+Adds personality, memory, and a first-boot bootstrap flow. The agent introduces itself, asks who you are, and writes its own soul file.
+
+### What's added
+
+- `agent/memory.py` — seeds the workspace, reads all files into the system prompt
+- `agent/context.py` — wraps workspace files in tagged sections and builds the system prompt
+- `workspace-templates/` — five markdown files: SOUL, USER, MEMORY, AGENTS, BOOTSTRAP
+
+### How it works
+
+On first launch, `BOOTSTRAP.md` is injected into the system prompt. The agent asks three questions, writes `SOUL.md` and `USER.md`, then deletes itself. Every subsequent session loads the workspace files automatically.
+
+### Run
+
+```bash
+cd part-2
+pip install -r requirements.txt
+export OPENROUTER_API_KEY=your_key_here
+python3 main.py
+```
 
 ---
 
