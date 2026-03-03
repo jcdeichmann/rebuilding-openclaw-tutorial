@@ -28,7 +28,7 @@ class SessionManager:
         return messages[-n:]
 
     def append(self, messages: list[dict]):
-        ts = datetime.now(timezone.utc).isoformat()
         with open(self.path, "a") as f:
             for msg in messages:
+                ts = datetime.now(timezone.utc).isoformat()
                 f.write(json.dumps({**msg, "timestamp": ts}) + "\n")

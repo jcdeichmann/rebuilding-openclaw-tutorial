@@ -1,4 +1,5 @@
 import asyncio
+import os
 import re
 from tools.base import Tool
 
@@ -25,12 +26,15 @@ class ExecTool(Tool):
         "required": ["command"],
     }
 
+    WORKSPACE = os.path.expanduser("~/.ai-assistant/workspace")
+
     def __init__(self, timeout: int = 60):
         self.timeout = timeout
 
     async def execute(self, args: dict) -> str:
         command = args["command"]
 
+        # block commands that could destroy the system before running anything
         for pattern in DANGEROUS_PATTERNS:
             if re.search(pattern, command):
                 return f"Blocked: command matches dangerous pattern '{pattern}'"
@@ -40,6 +44,7 @@ class ExecTool(Tool):
                 command,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
+                cwd=self.WORKSPACE,
             )
             stdout, stderr = await asyncio.wait_for(
                 proc.communicate(), timeout=self.timeout
