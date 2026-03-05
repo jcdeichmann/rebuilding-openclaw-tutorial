@@ -12,7 +12,7 @@ Each part builds on the last. Start with Part 1 and work forward.
 |------|-------|--------|
 | [Part 1](./part-1) | The Agent Loop | ✅ Available |
 | [Part 2](./part-2) | Personality: Soul + Identity | ✅ Available |
-| [Part 3](./part-3) | Telegram Integration | Coming soon |
+| [Part 3](./part-3) | Telegram Integration | ✅ Available |
 | [Part 4](./part-4) | Heartbeat + Cron | Coming soon |
 
 ---
@@ -86,6 +86,45 @@ pip install -r requirements.txt
 export OPENROUTER_API_KEY=your_key_here
 python3 main.py
 ```
+
+---
+
+## Part 3 — Telegram Integration
+
+Adds a Telegram bot as the first real communication channel. The agent now runs as a persistent gateway, receiving and responding to messages over Telegram instead of the CLI.
+
+### What's added
+
+- `channels/telegram.py` — `TelegramAdapter`: starts the bot, filters messages to an allow-list, queues incoming messages, sends chunked replies
+- `config/schema.py` — Pydantic config loaded from `~/.ai-assistant/config.json`; prints setup instructions and exits if no token is set
+- `gateway.py` — async message loop: receives a Telegram message, runs the agent, saves the session, sends the response back
+- `session/manager.py` — fix: timestamps are now per-message instead of shared across a batch
+- `tools/exec.py` — commands now run in `~/.ai-assistant/workspace` by default
+
+### Requirements
+
+- Python 3.13+
+- An [OpenRouter](https://openrouter.ai) API key
+- A Telegram bot token (from [@BotFather](https://t.me/BotFather))
+
+### Setup
+
+```bash
+cd part-3
+pip install -r requirements.txt
+export OPENROUTER_API_KEY=your_key_here
+python3 gateway.py  # prints config instructions on first run
+```
+
+Edit `~/.ai-assistant/config.json` with your bot token and Telegram user ID, then run again.
+
+### Run
+
+```bash
+python3 gateway.py
+```
+
+The gateway runs until Ctrl+C. Send your bot a message on Telegram and it responds.
 
 ---
 
