@@ -13,7 +13,7 @@ Each part builds on the last. Start with Part 1 and work forward.
 | [Part 1](./part-1) | The Agent Loop | ✅ Available |
 | [Part 2](./part-2) | Personality: Soul + Identity | ✅ Available |
 | [Part 3](./part-3) | Telegram Integration | ✅ Available |
-| [Part 4](./part-4) | Heartbeat + Cron | Coming soon |
+| [Part 4](./part-4) | Heartbeat + Cron | ✅ Available |
 
 ---
 
@@ -125,6 +125,57 @@ python3 gateway.py
 ```
 
 The gateway runs until Ctrl+C. Send your bot a message on Telegram and it responds.
+
+---
+
+## Part 4 — Heartbeat + Cron
+
+Makes the agent proactive. It wakes up on a schedule, checks a checklist, and messages you without being asked. Users can also schedule future tasks via natural language.
+
+### What's added
+
+- `cron/service.py` — `CronService` ticks every 10s and fires jobs when due; supports one-shot (`in:5m`), recurring (`interval:3600`), and cron expressions (`0 9 * * *`)
+- `tools/cron.py` — `CronAddTool`, `CronListTool`, `CronRemoveTool` so the LLM can manage schedules
+- `workspace-templates/HEARTBEAT.md` — instructions the agent runs on each heartbeat tick
+- `config/schema.py` — heartbeat config: `enabled`, `interval`, `active_hours_start/end`, `chat_id`
+- `gateway.py` — adds `_heartbeat_loop` and `_cron_task`; all three message sources (Telegram, heartbeat, cron) funnel through the same inbound queue
+
+### How it works
+
+A heartbeat loop wakes up every N minutes, reads `HEARTBEAT.md`, and injects it as an automated message. The agent checks conditions and either acts or returns `HEARTBEAT_OK` to drop the message silently. Cron jobs work the same way — the LLM schedules them, and when they fire they're treated like any other inbound message.
+
+### Setup
+
+```bash
+cd part-4
+pip install -r requirements.txt
+export OPENROUTER_API_KEY=your_key_here
+```
+
+Add to `~/.ai-assistant/config.json`:
+
+```json
+{
+  "telegram": {
+    "bot_token": "YOUR_BOT_TOKEN",
+    "allow_from": ["YOUR_TELEGRAM_USER_ID"]
+  },
+  "heartbeat": {
+    "enabled": true,
+    "interval": "30m",
+    "active_hours_start": "07:00",
+    "active_hours_end": "22:00",
+    "channel": "telegram",
+    "chat_id": "YOUR_TELEGRAM_USER_ID"
+  }
+}
+```
+
+### Run
+
+```bash
+python3 gateway.py
+```
 
 ---
 
